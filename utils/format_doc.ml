@@ -297,6 +297,10 @@ type stream_element =
     | Acc_invalid_arg (_p, msg) ->  invalid_arg msg;
     | End_of_acc               -> doc
 
+
+  let lprintf (CamlinternalFormatBasics.Format (fmt, _)) =
+    CamlinternalFormat.make_lprintf compose_acc End_of_acc fmt
+
   let kprintf k (CamlinternalFormatBasics.Format (fmt, _))  =
     CamlinternalFormat.make_printf
       (fun acc doc -> doc |> compose_acc acc |> k )
@@ -539,9 +543,24 @@ let kdprintf k (CamlinternalFormatBasics.Format (fmt, _)) =
 
 let dprintf fmt = kdprintf (fun i -> i) fmt
 
+module Args = CamlinternalFormat.Args
+
+let lkfprintf k ppf (CamlinternalFormatBasics.Format (fmt, _))  =
+  CamlinternalFormat.make_lprintf
+    (fun acc -> Driver.output_acc ppf acc; k !ppf)
+    End_of_acc fmt
+
+let lfprintf ppf fmt args = lkfprintf ignore ppf fmt args
+
+let ldprintf fmt args ppf = lfprintf ppf fmt args
+
 let doc_printf fmt =
   let ppf = ref Doc.empty in
   kfprintf (fun _ -> let doc = !ppf in ppf := Doc.empty; doc) ppf fmt
+
+let ldoc_printf fmt args =
+  let ppf = ref Doc.empty in
+  lkfprintf Fun.id ppf fmt args
 
 let kdoc_printf k fmt =
   let ppf = ref Doc.empty in
@@ -579,6 +598,10 @@ let pp_print_list ?(pp_sep=pp_print_cut) elt ppf l =
 
 let pp_print_array ?pp_sep elt ppf a =
   pp_print_iter ?pp_sep Array.iter elt ppf a
+let pp_print_iarray ?pp_sep elt ppf a =
+  pp_print_iter ?pp_sep Iarray.iter elt ppf a
+let pp_print_dynarray ?pp_sep elt ppf a =
+  pp_print_iter ?pp_sep Dynarray.iter elt ppf a
 let pp_print_seq ?pp_sep elt ppf s = pp_print_iter ?pp_sep Seq.iter elt ppf s
 
 let pp_print_option  ?(none=fun _ () -> ()) elt ppf o =

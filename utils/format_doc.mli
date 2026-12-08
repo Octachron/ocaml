@@ -26,6 +26,9 @@
     `Format` printers to `Format_doc` printers.
 *)
 
+
+module Args = CamlinternalFormat.Args
+
 (** Definitions and immutable API for composing documents *)
 module Doc: sig
 
@@ -110,6 +113,7 @@ module Doc: sig
   (** {!printf} and {!kprintf} produce a printer from a format string and its
       argument*)
   val printf: ('a, printer0) fmt -> 'a
+  val lprintf: ('a, printer0) fmt -> ('a, printer0) Args.t -> printer0
   val kprintf: (t -> 'b) -> ('a, t -> 'b) fmt -> 'a
 
   (** The functions below mirror {!Format} printers, without the [pp_print_]
@@ -208,14 +212,20 @@ val kfprintf:
 val asprintf :  ('a, formatter, unit, string) format4 -> 'a
 val kasprintf : (string -> 'a) -> ('b, formatter, unit, 'a) format4 -> 'b
 
+val lfprintf :
+  formatter -> ('a, formatter, unit) format -> ('a, unit) Args.t -> unit
+val ldprintf:
+  ('a, formatter, unit) format -> ('a, unit) Args.t -> formatter -> unit
 
 val dprintf : ('a, formatter, unit, formatter -> unit) format4 -> 'a
 val kdprintf:
   ((formatter -> unit) -> 'a) ->
   ('b, formatter, unit, 'a) format4 -> 'b
 
-(** {!doc_printf} and {!kdoc_printf} creates a document directly *)
+(** {!doc_printf}, {!kdoc_printf}, {!ldoc_printf} creates a document directly *)
 val doc_printf: ('a, formatter, unit, doc) format4 -> 'a
+val ldoc_printf:
+  ('a, formatter, unit, doc) format4 -> ('a, doc) Args.t -> doc
 val kdoc_printf: (doc -> 'r) -> ('a, formatter, unit, 'r) format4 -> 'a
 
 (** {2 Compatibility with {!Doc} }*)
@@ -252,6 +262,9 @@ val pp_print_iter:
 
 val pp_print_list: ?pp_sep:unit printer -> 'a printer -> 'a list printer
 val pp_print_array: ?pp_sep:unit printer -> 'a printer -> 'a array printer
+val pp_print_iarray: ?pp_sep:unit printer -> 'a printer -> 'a iarray printer
+val pp_print_dynarray:
+  ?pp_sep:unit printer -> 'a printer -> 'a Dynarray.t printer
 val pp_print_seq: ?pp_sep:unit printer -> 'a printer -> 'a Seq.t printer
 
 val pp_print_option: ?none:unit printer -> 'a printer -> 'a option printer
